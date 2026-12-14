@@ -1,6 +1,7 @@
 package Marmoleria.Roma.demo.Service;
 
 import Marmoleria.Roma.demo.Modelos.Elementos.Piletas;
+import Marmoleria.Roma.demo.Modelos.Enumeradores.Ambiente;
 import Marmoleria.Roma.demo.Repository.RepositoryPiletas;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,7 +18,7 @@ public class ServicePiletas {
     @Autowired
     private RepositoryPiletas repoPiletas;
 
-    public void guardarPileta(Piletas pileta){ repoPiletas.save(pileta);}
+    public void guardarPileta(Piletas pileta){  validarInstalacion(pileta);repoPiletas.save(pileta);}
 
     public Piletas buscarPorId(Long id){
         return repoPiletas.findById(id).orElse(null);
@@ -35,6 +36,7 @@ public class ServicePiletas {
 
     @Transactional
     public void modificarPileta(Piletas piletas){
+        validarInstalacion(piletas);
         try{
             repoPiletas.saveAndFlush(piletas);
         }catch (OptimisticLockingFailureException e){
@@ -42,6 +44,14 @@ public class ServicePiletas {
                     HttpStatus.CONFLICT,
                     "La pileta fue modificado por otro usuario"
             );
+        }
+    }
+    private void validarInstalacion(Piletas p) {
+        if (p.getAmbiente() == Ambiente.COCINA) {
+            p.setInstalacion(null);
+        } else if (p.getAmbiente() == Ambiente.BANIO && p.getInstalacion() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Las piletas de baño deben indicar si son de apoyo o bajo mesada");
         }
     }
 

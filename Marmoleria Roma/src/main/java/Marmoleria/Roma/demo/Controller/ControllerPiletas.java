@@ -31,8 +31,7 @@ public class ControllerPiletas {
             Authentication auth,
             @RequestHeader(value = "Authorization", required = false) String authHeader) {
 
-        System.out.println("Authentication object = " + auth);
-        System.out.println("Authorization header = " + authHeader);
+
 
         // Validación opcional de duplicados (marca + modelo)
         Optional<List<Piletas>> duplicado =
@@ -98,17 +97,23 @@ public class ControllerPiletas {
 
     @PreAuthorize("hasAnyRole('USUARIO','ADMINISTRADOR')")
     @PutMapping("/Modificar/{id_pileta}")
-    public ResponseEntity<Piletas> modificarPileta(@PathVariable  long id_pileta,@RequestBody Piletas DatosActualizados){
+    public ResponseEntity<Piletas> modificarPileta(@PathVariable long id_pileta,
+                                                   @Valid @RequestBody Piletas DatosActualizados){
         return Optional.ofNullable(servicePiletas.buscarPorId(id_pileta))
-                .map(pileta->{
+                .map(pileta -> {
                     pileta.setMarca(DatosActualizados.getMarca());
                     pileta.setModelo(DatosActualizados.getModelo());
                     pileta.setCantidad(DatosActualizados.getCantidad());
                     pileta.setAncho(DatosActualizados.getAncho());
                     pileta.setLargo(DatosActualizados.getLargo());
+                    pileta.setProfundidad(DatosActualizados.getProfundidad());
+                    pileta.setValor(DatosActualizados.getValor());
+                    pileta.setCosto(DatosActualizados.getCosto());
+                    pileta.setAmbiente(DatosActualizados.getAmbiente());
+                    pileta.setInstalacion(DatosActualizados.getInstalacion());
                     servicePiletas.modificarPileta(pileta);
                     return ResponseEntity.ok(pileta);
-                }).orElseGet(()->ResponseEntity.status(HttpStatus.NOT_FOUND).build());
+                }).orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND).build());
     }
 
     @PreAuthorize("hasAnyRole('ADMINISTRADOR','USUARIO')")
