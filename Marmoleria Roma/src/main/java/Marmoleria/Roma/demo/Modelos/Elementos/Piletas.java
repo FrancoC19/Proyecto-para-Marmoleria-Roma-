@@ -1,9 +1,12 @@
 package Marmoleria.Roma.demo.Modelos.Elementos;
 
+import Marmoleria.Roma.demo.Modelos.Enumeradores.Ambiente;
+import Marmoleria.Roma.demo.Modelos.Enumeradores.Instalacion;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -43,8 +46,23 @@ public class Piletas {
 
     @DecimalMin(value="0",message = "El valor de la pileta no pueed ser menor a 0")
     private Float valor;
-    @NotNull( message = "EL valor no puede ser negativo")
+    @Min(value = 0, message = "La cantidad no puede ser negativa")
     private int cantidad;
+    private Float costo;
+
+    @Enumerated(EnumType.STRING)
+    @NotNull(message = "La pileta debe ser de cocina o de baño")
+    private Ambiente ambiente;
+
+    @Enumerated(EnumType.STRING)
+    private Instalacion instalacion; // solo si ambiente == BANIO
+
+    public Float getCosto() { return costo; }
+    public void setCosto(Float costo) { this.costo = costo; }
+    public Ambiente getAmbiente() { return ambiente; }
+    public void setAmbiente(Ambiente ambiente) { this.ambiente = ambiente; }
+    public Instalacion getInstalacion() { return instalacion; }
+    public void setInstalacion(Instalacion instalacion) { this.instalacion = instalacion; }
 
 
     @NotNull(message = "EL valor no puede ser negativo")
